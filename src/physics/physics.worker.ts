@@ -320,7 +320,8 @@ function processCollisions() {
     const hasWood = m1.role === 'wood' || m2.role === 'wood'
     const hasStone = m1.role === 'stone' || m2.role === 'stone'
 
-    if (hasTnt && (hasBall || speed > 22)) {
+    // TNT は鉄球が当たったときのみ起爆（石の接触で speed が跳ねると誤爆するため）
+    if (hasTnt && hasBall) {
       const idx = m1.role === 'tnt' ? m1.index : m2.index
       if (tntAlive[idx]) detonateTnt(idx)
     }

@@ -26,12 +26,27 @@ export default function App() {
     setAimVelocity(new Vector3(vx, vy, vz))
   }, [])
 
+  const releaseCaptureSafe = (el: HTMLElement, pointerId: number) => {
+    try {
+      if (el.hasPointerCapture?.(pointerId)) el.releasePointerCapture(pointerId)
+    } catch {
+      /* ignore */
+    }
+  }
+
   const onAimPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (mode !== 'aim') return
       e.preventDefault()
       e.stopPropagation()
-      ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+      const el = e.currentTarget as HTMLElement
+      if (typeof el.setPointerCapture === 'function') {
+        try {
+          el.setPointerCapture(e.pointerId)
+        } catch {
+          /* ignore */
+        }
+      }
       dragRef.current = { sx: e.clientX, sy: e.clientY, active: true }
       updateAimFromDelta(e.clientX, e.clientY)
     },
@@ -51,14 +66,23 @@ export default function App() {
     (e: React.PointerEvent) => {
       if (mode !== 'aim' || !dragRef.current?.active) return
       e.preventDefault()
+      const el = e.currentTarget as HTMLElement
+      const sx = dragRef.current.sx
+      const sy = dragRef.current.sy
       dragRef.current.active = false
-      const dx = e.clientX - dragRef.current.sx
-      const dy = e.clientY - dragRef.current.sy
-      if (Math.hypot(dx, dy) > 10) {
+      releaseCaptureSafe(el, e.pointerId)
+
+      const dx = e.clientX - sx
+      const dy = e.clientY - sy
+      const dragLen = Math.hypot(dx, dy)
+      // 短いスワイプ・タップでも発射（従来は 10px 未満だと発射されなかった）
+      if (dragLen > 4) {
         const vx = MathUtils.clamp(dx * 0.088, -28, 28)
-        const vy = MathUtils.clamp(7.5 + Math.min(16, Math.hypot(dx, dy) * 0.065), 4.5, 24)
+        const vy = MathUtils.clamp(7.5 + Math.min(16, dragLen * 0.065), 4.5, 24)
         const vz = MathUtils.clamp(-13.5 + dy * 0.095, -30, -5.5)
         worldRef.current?.fire(vx, vy, vz)
+      } else {
+        worldRef.current?.fire(0, 11.5, -17.5)
       }
       setAimVelocity(null)
       dragRef.current = null
@@ -79,7 +103,7 @@ export default function App() {
       <div className="canvas-wrap">
         <Canvas
           shadows
-          camera={{ position: [11.5, 7.2, 15.2], fov: 50, near: 0.12, far: 220 }}
+          camera={{ position: [5.2, 4.6, 7.8], fov: 42, near: 0.12, far: 220 }}
           dpr={[1, Math.min(2, window.devicePixelRatio || 1)]}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {

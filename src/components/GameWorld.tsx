@@ -339,11 +339,11 @@ export const GameWorld = forwardRef<GameWorldHandle, GameWorldProps>(function Ga
       <OrbitControls
         makeDefault
         enablePan={false}
-        minPolarAngle={0.55}
-        maxPolarAngle={Math.PI / 2.05}
-        minDistance={7}
-        maxDistance={38}
-        target={[0, 2.6, 0]}
+        minPolarAngle={0.52}
+        maxPolarAngle={Math.PI / 2.04}
+        minDistance={3.4}
+        maxDistance={22}
+        target={[0, 2.85, 0]}
         enabled={interactionMode === 'camera'}
       />
 
