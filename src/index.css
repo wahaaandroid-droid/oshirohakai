@@ -1,0 +1,136 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #e8eefc;
+  background: #05070d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.app-root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.canvas-wrap {
+  position: fixed;
+  inset: 0;
+}
+
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.aim-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+}
+
+.mode-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 14, 28, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.mode-bar button {
+  border: none;
+  background: transparent;
+  color: #dbe5ff;
+  font-size: 15px;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+
+.mode-bar button.active {
+  background: rgba(255, 196, 120, 0.22);
+  color: #fff;
+}
+
+.debug-toggle {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #c9d4f0;
+  background: rgba(10, 14, 28, 0.55);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.clear-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 220, 140, 0.25), transparent 55%);
+  animation: clearFade 2.4s ease forwards;
+}
+
+.clear-card {
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  font-size: clamp(36px, 10vw, 72px);
+  color: #fff6d6;
+  text-shadow: 0 0 22px rgba(255, 210, 120, 0.9);
+  animation: clearPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes clearPop {
+  from {
+    transform: scale(0.4) translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes clearFade {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
