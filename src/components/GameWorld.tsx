@@ -7,6 +7,7 @@
 import { useFrame } from '@react-three/fiber'
 import {
   forwardRef,
+  Suspense,
   useCallback,
   useImperativeHandle,
   useLayoutEffect,
@@ -16,6 +17,7 @@ import {
 import {
   ContactShadows,
   Environment,
+  Lightformer,
   Line,
   OrbitControls,
   SoftShadows,
@@ -299,14 +301,41 @@ export const GameWorld = forwardRef<GameWorldHandle, GameWorldProps>(function Ga
       <ImpactBursts queueRef={physics.burstQueueRef} />
       <color attach="background" args={['#0b1020']} />
       <SoftShadows size={9} samples={12} focus={0.35} />
-      <ambientLight intensity={0.22} />
+      <hemisphereLight args={['#c8dcff', '#0a0614']} intensity={0.5} />
+      <ambientLight intensity={0.2} />
       <directionalLight
         ref={sunRef}
         castShadow
         position={[10, 18, 8]}
         intensity={1.35}
       />
-      <Environment preset="sunset" environmentIntensity={0.95} />
+      <Suspense fallback={null}>
+        <Environment resolution={256} frames={1} environmentIntensity={0.95}>
+          <group rotation={[0, 0.35, 0]}>
+            <Lightformer
+              form="rect"
+              intensity={6}
+              position={[0, 6, -9]}
+              scale={[22, 1, 1]}
+              rotation-x={Math.PI / 2}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2.5}
+              position={[-8, 3, 4]}
+              scale={[6, 4, 1]}
+              rotation-y={Math.PI / 2}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2}
+              position={[8, 2.5, 2]}
+              scale={[5, 3, 1]}
+              rotation-y={-Math.PI / 2}
+            />
+          </group>
+        </Environment>
+      </Suspense>
       <OrbitControls
         makeDefault
         enablePan={false}

@@ -37,6 +37,10 @@ const tntColliders: RAPIER.Collider[] = []
 
 let cleared = false
 let ballActive = false
+/** Simulation steps since world build (avoids false CLEAR before Rapier syncs poses). */
+let simStepCount = 0
+/** Crown must have been above this Y at least once before floor-clear is allowed. */
+let crownWasElevated = false
 
 const impactsScratch: ImpactEvent[] = []
 
@@ -140,6 +144,8 @@ function buildWorld() {
   for (let i = 0; i < TNT_COUNT; i++) tntAlive[i] = true
   cleared = false
   ballActive = false
+  simStepCount = 0
+  crownWasElevated = false
 
   const gravity = { x: 0, y: -9.81, z: 0 }
   world = new RAPIER.World(gravity)
@@ -351,9 +357,19 @@ function stepPhysics(floats: Float32Array) {
   world.step(eventQueue)
   processCollisions()
 
+  simStepCount++
   if (crownBody) {
     const cy = crownBody.translation().y
-    if (!cleared && cy < CLEAR_HEIGHT_Y) cleared = true
+    if (cy > 1.35) crownWasElevated = true
+    const minStepsBeforeClear = 48
+    if (
+      !cleared &&
+      crownWasElevated &&
+      simStepCount >= minStepsBeforeClear &&
+      cy < CLEAR_HEIGHT_Y
+    ) {
+      cleared = true
+    }
   }
 
   writeTransforms(floats)
